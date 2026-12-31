@@ -1,0 +1,10 @@
+/* オンライン大会の画面だけで使う */
+.on-f{display:grid;gap:4px;font-size:14px;color:var(--sub)}
+.on-f input{font:inherit;font-size:18px;color:var(--ink);width:100%;height:48px;border:3px solid #c3cbe4;border-radius:14px;padding:0 12px;background:#fff;user-select:text;-webkit-user-select:text}
+.on-f input:focus{outline:0;border-color:var(--blue)}
+.on-msg{font-size:14px;text-align:center;color:#c0152f}.on-msg:empty{display:none}
+.on-note{font-size:13px;color:var(--sub);text-align:center}
+.on-l{display:grid;gap:4px}.on-l div{display:grid;grid-template-columns:18px 1fr auto;gap:8px;align-items:center;padding:7px 10px;border-radius:12px}.on-l .me{background:#dfe8ff}.on-l span{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.on-l em{font-style:normal;font-size:14px;color:var(--sub)}
+.on-key{font-size:24px;font-weight:900;text-align:center;overflow-wrap:anywhere;user-select:text;-webkit-user-select:text}
+.btn:disabled{opacity:.55}
+#on-net{position:absolute;top:72px;left:50%;transform:translateX(-50%);background:#c0152f;color:#fff;font-size:14px;padding:4px 14px;border-radius:14px;white-space:nowrap;z-index:5;pointer-events:none}
