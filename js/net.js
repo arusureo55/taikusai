@@ -47,5 +47,6 @@
         c.on('close', () => { up.delete(c); fire(); }); c.on('error', () => {}); c.on('message', (_, d) => hear(d)); return c; });
     });
   }
+  window.starNet = true;
   window.claude = { use: async c => c === 'room' && window.mqtt && window.crypto && crypto.subtle ? Object.freeze({ join }) : null };
 })();

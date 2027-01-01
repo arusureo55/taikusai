@@ -22,7 +22,7 @@ const World = (() => {
   sun.castShadow = true; sun.shadow.mapSize.set(1024, 1024); sun.shadow.bias = -0.0008; sun.shadow.normalBias = 0.03;
   const sc = sun.shadow.camera; sc.left = -9; sc.right = 9; sc.top = 10; sc.bottom = -9; sc.near = 1; sc.far = 50;
   scene.add(sun, sun.target);
-  function light(x, y, z) { sun.position.set(x + 6, y + 16, z + 10); sun.target.position.set(x, y, z); }
+  const lit = [0, 1, 0]; function light(x, y, z) { lit[0] = x; lit[1] = y; lit[2] = z; sun.position.set(x + 6, y + 16, z + 10); sun.target.position.set(x, y, z); }
 
   function mesh(geo, m, x = 0, y = 0, z = 0, shadow) { const o = new THREE.Mesh(geo, typeof m === 'number' ? mat(m) : m); o.position.set(x, y, z); if (shadow) o.castShadow = true; return o; }
   const box = (w, h, d, c, x, y, z, s) => mesh(new THREE.BoxGeometry(w, h, d), c, x, y, z, s);
@@ -108,11 +108,22 @@ const World = (() => {
     for (const s of [A1, A2, A3]) arch(s, { [A1]: '上り坂', [A2]: '下り坂', [A3]: 'ラスト!' }[s], 0xff9330);
     cloud(road, -30, 45, -total - 70, 9); cloud(road, 30, 55, -total - 70, 10);
   }
+  // 会場5: ゴルフ場
+  const green = new THREE.Group();
+  {
+    const g = mesh(new THREE.PlaneGeometry(140, 120), 0x3fae62); g.rotation.x = -Math.PI / 2; g.position.z = -30; g.receiveShadow = true; green.add(g);
+    for (let i = 0; i < 9; i++) { const s = mesh(new THREE.PlaneGeometry(140, 2.6), 0x49ba6c); s.rotation.x = -Math.PI / 2; s.position.set(0, .004, 4 - i * 5.2); s.receiveShadow = true; green.add(s); }
+    const m = new THREE.Matrix4(), q = new THREE.Quaternion(), tr = new THREE.InstancedMesh(new THREE.SphereGeometry(1.7, 12, 9), mat(0x2c8f4d), 132), tk = new THREE.InstancedMesh(new THREE.CylinderGeometry(.22, .32, 2.4, 7), mat(0x94613a), 44);
+    for (let i = 0; i < 44; i++) { const x = (i - 22) * 1.9 + rnd(-.5, .5), z = -29 - (i % 3) * 3 - Math.abs(x) * -.14, k = rnd(.9, 1.35); m.compose(V(x, 1.1, z), q, V(1, 1, 1)); tk.setMatrixAt(i, m); [[0, 3.6, 1], [-.9, 2.9, .78], [.95, 3, .74]].forEach((a, j) => { m.compose(V(x + a[0] * k, a[1] * k, z + j * .3), q, V(a[2] * k, a[2] * k, a[2] * k)); tr.setMatrixAt(i * 3 + j, m); }); }
+    tr.castShadow = true; tr.frustumCulled = tk.frustumCulled = false; green.add(tr, tk);
+    const seats = []; for (const s of [-1, 1]) for (let i = 0; i < 26; i++) if (Math.random() < .8) seats.push([s * (7.5 + (i % 2) * .8), 0, 2 - Math.floor(i / 2) * 1.5, -s * 1.3]); crowd(green, seats, 1.2);
+    cloud(green, -12, 17, -60, 4); cloud(green, 11, 22, -64, 5);
+  }
   // 会場4: 選手選び
   const studio = new THREE.Group();
   { const w = mesh(new THREE.PlaneGeometry(40, 24), new THREE.MeshBasicMaterial({ color: 0x5c97f5 }), 0, 6, -5); studio.add(w); for (let i = -4; i < 5; i++) { const s = mesh(new THREE.PlaneGeometry(1.5, 34), new THREE.MeshBasicMaterial({ color: 0x79aeff }), i * 4, 6, -4.9); s.rotation.z = -.5; studio.add(s); }
     const f = mesh(new THREE.PlaneGeometry(40, 20), 0x3f78e0); f.rotation.x = -Math.PI / 2; f.receiveShadow = true; studio.add(f); const d = cyl(1, 1.1, .16, 0xffffff, 0, .08, 0); d.receiveShadow = true; studio.add(d); }
-  const places = { stadium, beach, road, studio };
+  const places = { stadium, beach, road, studio, green };
   Object.values(places).forEach(p => { p.visible = false; scene.add(p); });
   const props = new THREE.Group(); scene.add(props);
 
@@ -156,7 +167,10 @@ const World = (() => {
       J['s' + k] = sh; J['e' + k] = el; J['h' + k] = hp; J['k' + k] = kn;
     }
     const cur = { ...REST };
-    const h = { root, team, m, mi, cur, ph: Math.random() * 6, flush: 0,
+    const held = [];
+    const h = { root, team, m, mi, cur, J, held, nodes: [body, torso, head, ...Object.values(J), mouth], ph: Math.random() * 6, flush: 0,
+      // 手に道具を持たせる。reset で外れる
+      hold(o, side) { J['e' + side].add(o); o.position.y -= .21; held.push(o); return o; },
       pose(p, k = 1) { for (const n in REST) cur[n] += ((p[n] === undefined ? REST[n] : p[n]) - cur[n]) * k; const c = cur;
         body.position.y = .66 + c.y; torso.rotation.set(c.lean, c.twist, 0); head.rotation.set(c.head, c.headY, 0);
         J.sL.rotation.set(-c.sL, 0, c.aL); J.sR.rotation.set(-c.sR, 0, -c.aR); J.eL.rotation.x = -c.eL; J.eR.rotation.x = -c.eR;
@@ -166,7 +180,7 @@ const World = (() => {
       idle(t, k = .2) { const s = Math.sin(t * 3 + mi); h.pose({ y: s * .008, aL: .24 + s * .03, aR: .24 + s * .03, lean: .02, headY: Math.sin(t * .9 + mi * 2) * .15 }, k); },
       cheer(t, k = .3) { const s = Math.sin(t * 9 + mi); h.pose({ y: Math.max(0, s) * .12, aL: 2.5 + s * .15, aR: 2.5 + s * .15, eL: .2, eR: .2, kL: .1 + Math.max(0, -s) * .4, kR: .1 + Math.max(0, -s) * .4, hL: Math.max(0, -s) * .2, hR: Math.max(0, -s) * .2, mouth: 1 }, k); },
       sad(t, k = .2) { h.pose({ lean: .35, head: .4, aL: .1, aR: .1, sL: .25, sR: .25, eL: .05, eR: .05 }, k); },
-      reset() { root.position.set(0, 0, 0); root.rotation.set(0, 0, 0); root.scale.setScalar(1); root.visible = true; h.flush = 0; h.pose({}); } };
+      reset() { held.splice(0).forEach(o => o.parent && o.parent.remove(o)); root.position.set(0, 0, 0); root.rotation.set(0, 0, 0); root.scale.setScalar(1); root.visible = true; h.flush = 0; h.pose({}); } };
     h.pose({}); root.visible = false; scene.add(root); return cache[key] = h;
   }
   const RED = new THREE.Color(0xff3b2f);
@@ -188,9 +202,18 @@ const World = (() => {
   let auto = { n: 0, sum: 0, low: 0 }, quality = 2, W = 0, H2 = 0;
   function size() { const r = canvas.parentElement.getBoundingClientRect(); W = r.width; H2 = r.height; renderer.setPixelRatio(quality === 2 ? Math.min(devicePixelRatio || 1, 2) : quality === 1 ? Math.min(devicePixelRatio || 1, 1.25) : 1); renderer.setSize(W, H2, false); camera.aspect = W / Math.max(1, H2); camera.updateProjectionMatrix(); }
   function setQuality(q) { quality = q; renderer.shadowMap.enabled = q > 0; sun.castShadow = q > 0; scene.traverse(o => { if (o.material && !Array.isArray(o.material)) o.material.needsUpdate = true; }); size(); }
-  function place(name) { for (const k in places) places[k].visible = k === name; for (const k in cache) cache[k].root.visible = false; clearProps(); conf.visible = false; confOn = 0; cam.shake = 0; cam.k = 4; cam.snap = true; scene.fog.far = name === 'road' ? 150 : 190; }
+  let placeName = '';
+  function place(name) { placeName = name; for (const k in places) places[k].visible = k === name; for (const k in cache) cache[k].root.visible = false; clearProps(); conf.visible = false; confOn = 0; cam.shake = 0; cam.k = 4; cam.snap = true; scene.fog.far = name === 'road' ? 150 : 190; }
+  // スロー再生用。競技の小物を捨てずに預かり、次の競技が始まるときに捨てる
+  const stash = new THREE.Group();
+  const drop = g => { while (g.children.length) { const c = g.children[0]; g.remove(c); c.traverse(o => { if (o.geometry && !Object.values(G).includes(o.geometry)) o.geometry.dispose(); }); } };
+  const keepProps = () => { drop(stash); while (props.children.length) stash.add(props.children[0]); return stash; };
+  const backProps = () => { clearProps(); while (stash.children.length) props.add(stash.children[0]); };
   function clearProps() { while (props.children.length) { const c = props.children[0]; props.remove(c); c.traverse(o => { if (o.geometry && !Object.values(G).includes(o.geometry)) o.geometry.dispose(); }); } }
   const pv = V(0, 0, 0);
+  // 画面の位置(0〜1)から、奥行き z の面の上の点と、高さ y の面の上の点
+  const ray = new THREE.Raycaster(), v2 = new THREE.Vector2();
+  const aimAt = (x, y, z) => { v2.set(x * 2 - 1, 1 - y * 2); ray.setFromCamera(v2, camera); const o = ray.ray.origin, d = ray.ray.direction, k = (z - o.z) / d.z; return [o.x + d.x * k, o.y + d.y * k]; };
   function project(x, y, z) { pv.set(x, y, z).project(camera); return [(pv.x + 1) / 2 * W, (1 - pv.y) / 2 * H2]; }
   let clock = 0;
   function motion(dt) {
@@ -207,5 +230,5 @@ const World = (() => {
     if (real > 0 && real < .5) { auto.n++; auto.sum += real; if (auto.n >= 90) { const avg = auto.sum / auto.n; auto.n = auto.sum = 0; if (avg > 1 / 42 && quality > 0 && World.autoQuality) { if (++auto.low >= 2) { auto.low = 0; setQuality(quality - 1); } } else auto.low = 0; } }
   }
   addEventListener('resize', size); size();
-  return { scene, props, hero, place, look, fit, project, frame, motion, light, confetti, puff, mesh, box, cyl, mat, textTex, cam, height, total, segEnds: [A1, A2, A3, total], V, setQuality, size, autoQuality: true, cheer: v => { cheer = v; }, get clock() { return clock; }, renderer };
+  return { camera, lit, aimAt, keepProps, backProps, get placeName() { return placeName; }, get aspect() { return camera.aspect; }, scene, props, hero, place, look, fit, project, frame, motion, light, confetti, puff, mesh, box, cyl, mat, textTex, cam, height, total, segEnds: [A1, A2, A3, total], V, setQuality, size, autoQuality: true, cheer: v => { cheer = v; }, get clock() { return clock; }, renderer };
 })();

@@ -2,8 +2,8 @@
 <html lang="ja">
 <head>
 <meta charset="utf-8">
-<title>全力!スター体育祭 試作版</title>
-<meta name="claude:search" content="スマホの縦画面で遊ぶ3Dの体育祭ミニゲーム集の試作版。巨大とび箱、壁押しバトル、ぐるぐるハードル、フラッグダッシュ、坂道ラストランの5種目で4チームが競う。1人で大会を通して遊ぶか、1種目ずつ記録に挑戦する。合言葉の部屋に2〜4人で集まるオンライン大会もある。A 3D sports-day party game prototype with toy-like characters.">
+<title>全力!スター体育祭</title>
+<meta name="claude:search" content="スマホの縦画面で遊ぶ3Dの体育祭ゲーム。とび箱、壁押し、ハードル、フラッグ、平均台、アーチェリー、うんてい、ナインゴール、キック、ゴルフ、障害物コース、坂道ラストランの12種目。1人の大会、1台を回して2〜4人、ルームコードで集まるオンライン大会、1種目ずつの記録挑戦がある。A 3D sports-day party game with 12 events.">
 <meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=M+PLUS+Rounded+1c:wght@700;800;900&display=swap">
 <style>
@@ -72,12 +72,14 @@ h1.out{font-size:min(15cqw,68px);text-align:center;margin-top:16px;font-weight:9
 @media(prefers-reduced-motion:reduce){#flash.go{animation:none}}
 </style>
 <link rel="stylesheet" href="css/online.css">
+<link rel="stylesheet" href="css/extra.css">
 </head>
 <body>
 <main id="stage">
   <canvas id="gl"></canvas>
   <div id="pad" aria-label="競技の操作エリア"></div>
   <div id="play" hidden>
+    <div id="shade" class="u"></div><div id="edge" class="u"></div><canvas id="ov" class="u"></canvas>
     <div id="ring" class="u" hidden><i></i></div><div id="mark" class="u out" hidden>!</div>
     <div id="hud" class="u card"><div><b id="ttl"></b><small id="sub"></small></div><span id="num"></span><button id="pause" aria-label="一時停止"><i></i></button></div>
     <div id="chips" class="u"></div><div id="tug" class="u" hidden><span class="f"></span><span class="e" style="left:-4px"></span><span class="e" style="right:-4px"></span><span class="k"></span></div>
@@ -85,6 +87,7 @@ h1.out{font-size:min(15cqw,68px);text-align:center;margin-top:16px;font-weight:9
     <div id="say" class="u" style="opacity:0"></div>
     <div id="gauge" class="u card" hidden><span></span><div><i></i><b></b></div></div>
     <div id="act" class="u"><div class="btn one"></div><div class="two"><div class="btn">左</div><div class="btn">右</div></div></div>
+    <canvas id="ecg" class="u" hidden></canvas><div id="note" class="u" hidden><i></i><span></span></div><div id="steps" class="u" hidden></div><div id="tag" class="u" hidden></div>
     <div id="flash" class="u"></div>
   </div>
   <div id="scr"></div>
@@ -93,12 +96,17 @@ h1.out{font-size:min(15cqw,68px);text-align:center;margin-top:16px;font-weight:9
 </main>
 <script src="js/three.min.js"></script>
 <script src="js/tuning.js"></script>
+<script src="js/records.js"></script>
 <script src="js/sound.js"></script>
 <script src="js/world.js"></script>
+<script src="js/replay.js"></script>
 <script src="js/events.js"></script>
+<script src="js/events2.js"></script>
 <script src="js/vendor/mqtt.min.js"></script>
+<script src="js/vendor/qrcode.js"></script>
 <script src="js/net.js"></script>
 <script src="js/online.js"></script>
+<script src="js/party.js"></script>
 <script src="js/app.js"></script>
 </body>
 </html>

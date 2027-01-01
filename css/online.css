@@ -8,3 +8,8 @@
 .on-key{font-size:24px;font-weight:900;text-align:center;overflow-wrap:anywhere;user-select:text;-webkit-user-select:text}
 .btn:disabled{opacity:.55}
 #on-net{position:absolute;top:72px;left:50%;transform:translateX(-50%);background:#c0152f;color:#fff;font-size:14px;padding:4px 14px;border-radius:14px;white-space:nowrap;z-index:5;pointer-events:none}
+
+.on-code{text-align:center;letter-spacing:.2em;font-size:24px!important;font-weight:900!important}
+#st-box{position:absolute;top:66px;left:12px;right:12px;display:grid;gap:6px;justify-items:center;pointer-events:none;z-index:6}
+.st-b{background:#fff;border:3px solid var(--c);border-radius:16px;padding:3px 16px;font-size:16px;box-shadow:0 3px 0 #14204a33;animation:sb .25s}@keyframes sb{from{transform:scale(.6);opacity:0}}
+.on-l em{line-height:1.3}
